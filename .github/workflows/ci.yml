@@ -1,7 +1,15 @@
 name: Studio checks
 on:
   push:
+    branches: [main]
+    tags: ['**']
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 env:
@@ -78,7 +86,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: studio-${{ runner.os }}-${{ matrix.python || 'native' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: studio-${{ runner.os }}-native-${{ github.run_id }}-${{ github.run_attempt }}
           path: .ambiance/ci/upload/
           if-no-files-found: error
           retention-days: 7
