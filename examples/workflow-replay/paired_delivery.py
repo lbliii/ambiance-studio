@@ -47,7 +47,10 @@ def replay(out):
             raise ValueError(fixture.stderr)
         # Public render both establishes real native capability and creates the exact
         # backend binary that the test wrapper delegates to. It creates no edition.
-        command('render', 'video', '--view', 'portrait', '--width', 90, '--seconds', .125, '--out', project / 'render/native-probe')
+        probe_env = os.environ.copy()
+        probe_env.pop('AMBIANCE_MEDIA_BINARY', None)
+        command('render', 'video', '--view', 'portrait', '--width', 90, '--seconds', .125,
+                '--out', project / 'render/native-probe', env=probe_env)
         binaries = list((project / '.ambiance/native').glob('*/media'))
         if len(binaries) != 1:
             raise ValueError('Expected exactly one backend built by the public native probe')
